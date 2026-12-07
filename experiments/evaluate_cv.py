@@ -114,18 +114,6 @@ def main():
         predicted_themes = theme_model.predict(X_test)
         predicted_sentiments = sentiment_model.predict(X_test)
 
-        # Apply the same correction layer as the production classifier.
-        corrected = [
-            apply_corrections(text, theme, sentiment)
-            for text, theme, sentiment in zip(
-                X_test,
-                predicted_themes,
-                predicted_sentiments
-            )
-        ]
-
-        predicted_themes = [item[0] for item in corrected]
-        predicted_sentiments = [item[1] for item in corrected]
 
         theme_actual.extend(y_theme_test)
         theme_predicted.extend(predicted_themes)

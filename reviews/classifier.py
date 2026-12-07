@@ -31,9 +31,8 @@ def load_reviews(path: str | Path = DATA) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-# --------------------------------------------------
-# 1. RULE-BASED FALLBACK
-# --------------------------------------------------
+
+# 1) RULE-BASED FALLBACK
 
 def _classify_rules(texts: list[str]) -> list[dict]:
 
@@ -121,7 +120,7 @@ def _classify_rules(texts: list[str]) -> list[dict]:
             "well done",
             "just perfect",
             "what a joke",
-            "amazing service"
+            "thanks for nothing"
         ]
 
         if any(phrase in review for phrase in sarcasm_phrases):
@@ -141,9 +140,9 @@ def _classify_rules(texts: list[str]) -> list[dict]:
     return results
 
 
-# --------------------------------------------------
-# 2. MACHINE LEARNING MODELS
-# --------------------------------------------------
+
+# 2) MACHINE LEARNING MODELS
+
 
 @lru_cache(maxsize=1)
 
@@ -186,7 +185,6 @@ def _get_models():
                 ))
             ])
 
-        # SVM for complaint theme
         theme_model = Pipeline([
             ("features", make_features()),
             ("classifier", LinearSVC(
@@ -194,7 +192,6 @@ def _get_models():
             ))
         ])
 
-        # Logistic Regression for sentiment
         sentiment_model = Pipeline([
             ("features", make_features()),
             ("classifier", LogisticRegression(
@@ -214,49 +211,33 @@ def _get_models():
         )
         return None
 
-# --------------------------------------------------
-# 3. CORRECTION FUNCTION
-# --------------------------------------------------
+# 3) CORRECTION FUNCTION
+
 
 def apply_corrections(text, theme, sentiment):
 
     review = str(text or "").lower()
+
     if not review.strip():
         return "other", "neutral"
 
-        # Staff-related complaints, accounting for negation
-    if re.search(
-        r"\b(not|never|wasn't|isn't|weren't|aren't)\s+"
-        r"(very\s+)?(rude|disrespectful|unprofessional|impolite)\b",
-        review
-    ):
-                if theme == "rude_staff":
-                    theme = "other"
 
-        
-    # Staff-related complaints, accounting for negation
-    if re.search(
+    staff_negation = re.search(
         r"\b(not|never|wasn't|isn't|weren't|aren't)\s+"
         r"(very\s+)?(rude|disrespectful|unprofessional|impolite)\b",
         review
-    ):
+    )
+
+    if staff_negation:
         if theme == "rude_staff":
             theme = "other"
 
-        # Recover another complaint if one is present
         if re.search(r"\b(late|delayed|delay)\b", review):
             theme = "late_delivery"
         elif re.search(r"\b(cold|lukewarm|not hot)\b", review):
             theme = "cold_food"
         elif re.search(r"\b(app|payment|checkout|crashed)\b", review):
             theme = "app_issue"
-
-        if not re.search(
-            r"\b(late|cold|wrong|missing|expensive|overpriced|"
-            r"terrible|awful|disgusting|broken|failed)\b",
-            review
-        ):
-            sentiment = "neutral"
 
     elif re.search(
         r"\b(rude|disrespectful|unprofessional|impolite)\b",
@@ -265,21 +246,18 @@ def apply_corrections(text, theme, sentiment):
         theme = "rude_staff"
 
 
-    # Explicit negation of cold food
     if re.search(
         r"\b(not cold|wasn't cold|was not cold)\b",
         review
     ) and theme == "cold_food":
         theme = "other"
 
-    # Explicit negation of delivery delay
     if re.search(
         r"\b(not late|wasn't late|was not late|not delayed)\b",
         review
     ) and theme == "late_delivery":
         theme = "other"
 
-    # No complaint expressions
     if re.search(
         r"\b(nothing was wrong|nothing wrong|no complaints|"
         r"no issues|no problems)\b",
@@ -288,14 +266,12 @@ def apply_corrections(text, theme, sentiment):
         theme = "other"
         sentiment = "neutral"
 
-    # Neutral expressions
     if re.search(
         r"\bneither good nor bad\b|\baverage\b|\bnothing special\b",
         review
     ):
         sentiment = "neutral"
 
-    # A neutral review without a specific complaint belongs to "other".
         if not re.search(
             r"\bcold\b|\blate\b|\bdelayed\b|\bwrong item\b"
             r"|\brude\b|\bdisrespectful\b|\boverpriced\b"
@@ -304,7 +280,7 @@ def apply_corrections(text, theme, sentiment):
         ):
             theme = "other"
 
-    # Packaging complaints are not a separate available theme
+
     if re.search(r"\b(packaging|package)\b", review):
         if not re.search(
             r"\b(cold|late|delayed|wrong item|missing item|"
@@ -313,27 +289,14 @@ def apply_corrections(text, theme, sentiment):
         ):
             theme = "other"
 
-    # Explicit price complaints
     if re.search(
         r"\b(overpriced|charged twice|charged extra|too expensive)\b",
         review
     ):
         theme = "price"
 
-    # Positive expressions
-    if re.search(
-        r"\b(not bad|actually enjoyed|everything was excellent|"
-        r"fresh and hot|arrived early)\b",
-        review
-    ):
-        sentiment = "positive"
-
     return theme, sentiment
 
-
-# --------------------------------------------------
-# 4. MAIN CLASSIFICATION FUNCTION
-# --------------------------------------------------
 
 def classify(texts: list[str]) -> list[dict]:
     """Classify each review by its main theme and sentiment."""
@@ -377,10 +340,8 @@ def classify(texts: list[str]) -> list[dict]:
 
     return results
 
+# 5) WEEKLY REPORT
 
-# --------------------------------------------------
-# 5. WEEKLY REPORT
-# --------------------------------------------------
 
 def weekly_report(
     reviews: list[dict],
@@ -413,7 +374,6 @@ def weekly_report(
             texts_to_classify.append(review["text"])
             indexes_to_classify.append(index)
 
-    # Classify unlabelled reviews
     predicted = classify(texts_to_classify)
 
     for index, prediction in zip(
@@ -422,7 +382,6 @@ def weekly_report(
     ):
         labels[index] = prediction
 
-    # Count negative complaints within the requested week
     for index, review in enumerate(reviews):
 
         review_date = date.fromisoformat(review["date"])
@@ -444,7 +403,6 @@ def weekly_report(
             "text": review["text"]
         })
 
-    # Sort by count descending, then alphabetically
     sorted_themes = sorted(
         grouped,
         key=lambda theme: (

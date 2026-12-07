@@ -10,9 +10,9 @@ from sklearn.metrics import accuracy_score, f1_score, classification_report
 from reviews.classifier import _classify_rules
 
 
-# --------------------------------------------------
-# 1. LOAD AND PREPARE DATA
-# --------------------------------------------------
+
+# 1) LOAD AND PREPARE DATA
+
 
 df = pd.read_csv("data/reviews.csv")
 
@@ -26,7 +26,6 @@ X = labelled["text"].astype(str)
 y_theme = labelled["theme"]
 y_sentiment = labelled["sentiment"]
 
-# Group normalized duplicates together.
 groups = (
     X.str.lower()
      .str.replace(r"[^a-z0-9]+", " ", regex=True)
@@ -72,10 +71,7 @@ print(
     len(set(groups.iloc[train_idx]) & set(groups.iloc[test_idx]))
 )
 
-
-# --------------------------------------------------
-# 2. MODEL DEFINITIONS
-# --------------------------------------------------
+# 2) MODEL DEFINITIONS
 
 def make_word_model():
     return Pipeline([
@@ -113,9 +109,8 @@ def make_word_char_model():
     ])
 
 
-# --------------------------------------------------
-# 3. CORRECTION LAYER
-# --------------------------------------------------
+
+# 3) CORRECTION LAYER
 
 def apply_corrections(text, theme, sentiment):
     review = str(text).lower()
@@ -172,9 +167,8 @@ def apply_corrections(text, theme, sentiment):
     return theme, sentiment
 
 
-# --------------------------------------------------
-# 4. EVALUATION FUNCTION
-# --------------------------------------------------
+
+# 4) EVALUATION FUNCTION
 
 def evaluate(name, theme_model, sentiment_model, use_corrections=False):
 
@@ -219,12 +213,9 @@ def evaluate(name, theme_model, sentiment_model, use_corrections=False):
     }
 
 
-# --------------------------------------------------
-# 5. TRAIN AND COMPARE MODELS
-# --------------------------------------------------
+# 5) TRAIN AND COMPARE MODELS
 
 results = []
-# Evaluate rule-based classifier on the same grouped test set
 print("\nEvaluating rule-based baseline...")
 
 rule_predictions = _classify_rules(X_test.tolist())

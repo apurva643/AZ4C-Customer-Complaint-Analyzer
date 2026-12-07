@@ -9,7 +9,7 @@ labelled = labelled[
     (labelled["sentiment"] != "")
 ]
 
-# Normalize text for duplicate checking
+
 labelled["normalized"] = (
     labelled["text"]
     .astype(str)

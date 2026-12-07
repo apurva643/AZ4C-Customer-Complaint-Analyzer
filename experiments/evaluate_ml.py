@@ -7,10 +7,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report
 
-# Load dataset
 df = pd.read_csv("data/reviews.csv")
 
-# Keep labelled reviews only
 labelled = df.dropna(subset=["theme", "sentiment"]).copy()
 labelled = labelled[
     (labelled["theme"] != "") &
@@ -21,7 +19,6 @@ X = labelled["text"].astype(str)
 y_theme = labelled["theme"]
 y_sentiment = labelled["sentiment"]
 
-# Use one shared train/test split
 X_train, X_test, yt_train, yt_test, ys_train, ys_test = train_test_split(
     X,
     y_theme,
@@ -31,7 +28,6 @@ X_train, X_test, yt_train, yt_test, ys_train, ys_test = train_test_split(
     stratify=y_theme
 )
 
-# Theme model
 theme_model = Pipeline([
     ("tfidf", TfidfVectorizer(
         ngram_range=(1, 2),
@@ -44,7 +40,6 @@ theme_model = Pipeline([
     ))
 ])
 
-# Sentiment model
 sentiment_model = Pipeline([
     ("tfidf", TfidfVectorizer(
         ngram_range=(1, 2),
@@ -57,15 +52,12 @@ sentiment_model = Pipeline([
     ))
 ])
 
-# Train
 theme_model.fit(X_train, yt_train)
 sentiment_model.fit(X_train, ys_train)
 
-# Predict
 theme_predictions = theme_model.predict(X_test)
 sentiment_predictions = sentiment_model.predict(X_test)
 
-# Results
 print("\n========== MACHINE LEARNING RESULTS ==========")
 
 print(
@@ -98,7 +90,6 @@ print("\nSENTIMENT CONFUSION MATRIX")
 print("Labels:", sentiment_model.classes_)
 print(confusion_matrix(ys_test, sentiment_predictions, labels=sentiment_model.classes_))
 
-# Inspect incorrect predictions
 results = pd.DataFrame({
     "text": X_test.values,
     "actual_theme": yt_test.values,
