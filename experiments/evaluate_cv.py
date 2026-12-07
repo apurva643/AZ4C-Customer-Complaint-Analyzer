@@ -114,6 +114,18 @@ def main():
         predicted_themes = theme_model.predict(X_test)
         predicted_sentiments = sentiment_model.predict(X_test)
 
+        corrected_results = [
+            apply_corrections(text, theme, sentiment)
+            for text, theme, sentiment in zip(
+                X_test,
+                predicted_themes,
+                predicted_sentiments
+            )
+        ]
+
+        predicted_themes = [result[0] for result in corrected_results]
+        predicted_sentiments = [result[1] for result in corrected_results]
+
 
         theme_actual.extend(y_theme_test)
         theme_predicted.extend(predicted_themes)

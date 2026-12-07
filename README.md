@@ -117,6 +117,21 @@ This project classifies TiffinRocket customer reviews by their main complaint th
 
 The classifier uses a combination of machine learning and a small rule-based correction layer.
 
+### ServeInsight Dashboard
+
+ServeInsight is an interactive customer feedback analytics dashboard built using Streamlit and Plotly.
+
+It allows users to:
+
+- View overall review and sentiment statistics.
+- Analyse complaint themes and sentiment distributions.
+- Filter reviews by sentiment, category and date.
+- Classify individual customer reviews.
+- Upload CSV files for batch classification.
+- Explore customer feedback through interactive visualisations.
+
+The dashboard provides an accessible way to explore the classifier's results and understand recurring customer complaints.
+
 ### How to Run
 
 **1. Install the dependencies**
@@ -217,26 +232,26 @@ I evaluated the classifier using grouped validation methods to reduce the risk o
 
 The final model was evaluated using five-fold Stratified Group Cross-Validation on the 600 labelled reviews.
 
-**Final results:**
+**Final results (5-fold Stratified Group Cross-Validation):**
 
 - Theme accuracy: 89.33%
-- Sentiment accuracy: 85.50%
-- Theme macro F1-score: 0.87
-- Sentiment macro F1-score: 0.805
+- Sentiment accuracy: 85.67%
+- Theme macro F1-score: 0.878
+- Sentiment macro F1-score: 0.809
 
-The final model was also tested against the original challenge tests and additional custom test cases.
+The evaluation used 600 labelled reviews grouped by normalized review text to reduce duplicate leakage between training and testing folds. The fixed rule-based correction layer used by the production classifier was also applied to held-out predictions.
 
-**All 11 local tests passed.**
+All 11 local tests passed.
 
-These results are based on the supplied labelled dataset. Performance on the hidden evaluation data may differ. More details about the experiments and results are available in [RESEARCH.md](RESEARCH.md).
+These results are based on grouped cross-validation on the supplied labelled dataset. Performance on hidden evaluation data may differ.
 
 ### Working with Unlabelled Reviews
 
-The dataset included 908 reviews without existing theme and sentiment labels. I used the final classifier to generate predictions for these reviews and saved them separately in `data/unlabelled_predictions.csv`.
+The dataset included 908 reviews without existing theme and sentiment labels. I used the final classifier to generate predictions for these reviews and saved the results separately in `data/unlabelled_predictions.csv`.
 
-The predictions showed that negative sentiment was the most frequent category, with 540 reviews. The most common predicted theme was `other`, with 322 reviews.
+Among these model-generated predictions, negative sentiment was the most frequent, with 540 reviews. The most common predicted theme was `other` with 322 reviews.
 
-These are model-generated predictions, not manually verified labels, so they are treated as exploratory results rather than confirmed customer feedback statistics.
+These predictions have not been manually verified. Therefore, they are treated as exploratory results and not as confirmed customer feedback statistics.
 
 ### Challenges and Improvements
 
