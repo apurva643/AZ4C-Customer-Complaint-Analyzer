@@ -17,7 +17,7 @@ def main():
 
     week_start = first_date
 
-    print("\nTIFFINROCKET WEEKLY COMPLAINT REPORT")
+    print("\nSERVEINSIGHT WEEKLY COMPLAINT REPORT")
     print("=" * 45)
 
     while week_start <= last_date:
