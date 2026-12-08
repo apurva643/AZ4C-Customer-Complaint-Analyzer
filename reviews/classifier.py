@@ -1,5 +1,4 @@
 
-"""Theme and sentiment classification for TiffinRocket reviews."""
 
 from __future__ import annotations
 
@@ -31,8 +30,6 @@ def load_reviews(path: str | Path = DATA) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-
-# 1) RULE-BASED FALLBACK
 
 def _classify_rules(texts: list[str]) -> list[dict]:
 
@@ -139,10 +136,7 @@ def _classify_rules(texts: list[str]) -> list[dict]:
 
     return results
 
-
-
 # 2) MACHINE LEARNING MODELS
-
 
 @lru_cache(maxsize=1)
 
