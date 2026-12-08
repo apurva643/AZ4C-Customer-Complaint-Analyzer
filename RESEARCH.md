@@ -36,7 +36,6 @@ I selected Linear SVM for themes because it improved theme accuracy while mainta
 
 The optional external AI classification model was not used. The classifier runs locally using Python and scikit-learn.
 
-*Note: The initial grouped train-test results and later cross-validation results are separate experiments.*
 
 ## 3. Five-Fold Stratified Group Cross-Validation
 
